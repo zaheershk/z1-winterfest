@@ -10,6 +10,7 @@ const ageOutlierDataSheetName = 'AgeOutlierData';
 const reimbursementsSheetName = 'Expenses';
 const winnerEntriesSheetName = 'WinnerEntries';
 const winnerUnregisteredSheetName = 'WinnerUnregistered';
+const certificateDataSheetName = 'CertificateData';
 
 // Google Drive folder IDs
 const registrationPaymentProofsFolderId = '1epCI3H_dnfvsORby2YAt5fZfvRKrQVh9';
@@ -2317,6 +2318,254 @@ function submitFeedbackData(requestData) {
   } catch (error) {
     Logger.log('Error in submitFeedbackData: ' + error.toString());
     return errorResponse('Failed to submit feedback: ' + error.toString());
+  }
+}
+
+// ---- CERTIFICATE DATA GENERATION ----
+
+// Function to generate certificate data from WinnerEntries for print agency
+function generateCertificateData() {
+  try {
+    Logger.log('Starting certificate data generation...');
+
+    const ss = SpreadsheetApp.openById(registrationWorkbookId);
+    const winnerSheet = ss.getSheetByName(winnerEntriesSheetName);
+
+    if (!winnerSheet) {
+      return errorResponse('WinnerEntries sheet not found');
+    }
+
+    // Get winner data
+    const winnerData = winnerSheet.getDataRange().getValues();
+    const certificateRows = [];
+
+    // Skip header row
+    for (let i = 1; i < winnerData.length; i++) {
+      const row = winnerData[i];
+
+      const competition = {
+        category: row[1] || '',
+        name: row[2] || '',
+        ageGroup: "'" + (row[3] || '').toString().trim(),  // Force as string with ' prefix
+        winners: [],
+        runnerUps: []
+      };
+
+      // Extract winners (columns 8-27: Winner 1-10 Name and Apartment)
+      for (let j = 0; j < 10; j++) {
+        const nameIndex = 8 + (j * 2);
+        const apartmentIndex = 9 + (j * 2);
+
+        const name = row[nameIndex] ? row[nameIndex].toString().trim() : '';
+        const apartment = row[apartmentIndex] ? row[apartmentIndex].toString().trim() : '';
+
+        if (name && apartment) {
+          competition.winners.push({
+            name: name,
+            apartment: apartment
+          });
+        }
+      }
+
+      // Extract runner-ups (columns 28-47: Runner-up 1-10 Name and Apartment)
+      for (let j = 0; j < 10; j++) {
+        const nameIndex = 28 + (j * 2);
+        const apartmentIndex = 29 + (j * 2);
+
+        const name = row[nameIndex] ? row[nameIndex].toString().trim() : '';
+        const apartment = row[apartmentIndex] ? row[apartmentIndex].toString().trim() : '';
+
+        if (name && apartment) {
+          competition.runnerUps.push({
+            name: name,
+            apartment: apartment
+          });
+        }
+      }
+
+      // Only process competitions that have winners
+      if (competition.winners.length > 0) {
+        // Determine position type based on whether there are runner-ups
+        const hasRunnerUps = competition.runnerUps.length > 0;
+        const winnerPosition = hasRunnerUps ? 'Winner' : 'Special Mention';
+
+        // Add winner rows
+        competition.winners.forEach(winner => {
+          certificateRows.push({
+            competitionName: competition.name,
+            ageGroup: competition.ageGroup,
+            position: winnerPosition,
+            name: winner.name,
+            apartment: winner.apartment
+          });
+        });
+
+        // Add runner-up rows (only if there are runner-ups)
+        if (hasRunnerUps) {
+          competition.runnerUps.forEach(runnerUp => {
+            certificateRows.push({
+              competitionName: competition.name,
+              ageGroup: competition.ageGroup,
+              position: 'Runner-up',
+              name: runnerUp.name,
+              apartment: runnerUp.apartment
+            });
+          });
+        }
+      }
+    }
+
+    // Sort certificate rows
+    certificateRows.sort((a, b) => {
+      // 1. Competition Name (alphabetical)
+      const nameCompare = a.competitionName.localeCompare(b.competitionName);
+      if (nameCompare !== 0) return nameCompare;
+
+      // 2. Age Group (custom order)
+      const ageOrder = {
+        '3-5': 1,
+        '6-9': 2,
+        'Under 10': 3,
+        '10-13': 4,
+        '14-17': 5,
+        '10-17': 6,
+        'Under 18': 7,
+        '18-35': 8,
+        '36-55': 9,
+        '18+': 10,
+        '56+': 11,
+        'No age category specification': 12
+      };
+      const aAgeOrder = ageOrder[a.ageGroup.replace(/^'/, '')] || 99;
+      const bAgeOrder = ageOrder[b.ageGroup.replace(/^'/, '')] || 99;
+      const ageCompare = aAgeOrder - bAgeOrder;
+      if (ageCompare !== 0) return ageCompare;
+
+      // 3. Position (Winner/Special Mention first, then Runner-up)
+      const positionOrder = { 'Winner': 1, 'Special Mention': 1, 'Runner-up': 2 };
+      const aPosOrder = positionOrder[a.position] || 99;
+      const bPosOrder = positionOrder[b.position] || 99;
+      const posCompare = aPosOrder - bPosOrder;
+      if (posCompare !== 0) return posCompare;
+
+      // 4. Name (alphabetical)
+      return a.name.localeCompare(b.name);
+    });
+
+    // Create or get CertificateData sheet
+    let certificateSheet = ss.getSheetByName(certificateDataSheetName);
+    if (!certificateSheet) {
+      certificateSheet = ss.insertSheet(certificateDataSheetName);
+    }
+
+    // Define headers
+    const headers = ['Competition Name', 'Age Group', 'Position', 'Name', 'Apartment'];
+
+    // Check if headers exist (check if there's data in row 1)
+    const existingHeaders = certificateSheet.getRange(1, 1, 1, 5).getValues()[0];
+    const hasHeaders = existingHeaders.some(cell => cell && cell.toString().trim() !== '');
+
+    // Clear existing data rows (from row 2 onwards) but keep headers
+    const lastRow = certificateSheet.getLastRow();
+    Logger.log(`CertificateData sheet has ${lastRow} total rows`);
+    if (lastRow > 1) {
+      const rowsToClear = lastRow - 1;
+      Logger.log(`Clearing ${rowsToClear} data rows (rows 2-${lastRow})`);
+      certificateSheet.getRange(2, 1, lastRow - 1, 5).clearContent();
+      Logger.log('Data rows cleared successfully');
+    } else {
+      Logger.log('No data rows to clear (sheet is empty or has only headers)');
+    }
+
+    // Add headers only if they don't exist
+    if (!hasHeaders) {
+      certificateSheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    }
+
+    // Add certificate data
+    if (certificateRows.length > 0) {
+      const dataRows = certificateRows.map(row => [
+        row.competitionName,
+        row.ageGroup,
+        row.position,
+        row.name,
+        row.apartment
+      ]);
+
+      certificateSheet.getRange(2, 1, certificateRows.length, headers.length).setValues(dataRows);
+    }
+
+    // Apply conditional formatting for team events
+    applyTeamEventFormatting(certificateSheet, certificateRows);
+
+    Logger.log(`Generated ${certificateRows.length} certificate entries`);
+
+    return dataResponse({
+      status: 'success',
+      message: `Certificate data generated successfully. ${certificateRows.length} entries created.`,
+      totalCertificates: certificateRows.length,
+      specialMentions: certificateRows.filter(row => row.position === 'Special Mention').length,
+      winners: certificateRows.filter(row => row.position === 'Winner').length,
+      runnerUps: certificateRows.filter(row => row.position === 'Runner-up').length
+    });
+
+  } catch (error) {
+    Logger.log('Error in generateCertificateData: ' + error.toString());
+    return errorResponse('Failed to generate certificate data: ' + error.toString());
+  }
+}
+
+/**
+ * Applies conditional formatting to highlight team events in the CertificateData sheet
+ * @param {Sheet} sheet - The CertificateData sheet
+ * @param {Array} certificateRows - The certificate data rows
+ */
+function applyTeamEventFormatting(sheet, certificateRows) {
+  try {
+    // Clear existing conditional format rules
+    sheet.clearConditionalFormatRules();
+
+    // Get unique team competitions
+    const teamCompetitions = [...new Set(
+      certificateRows
+        .filter(row => row.competitionName.includes('(Team)'))
+        .map(row => row.competitionName)
+    )];
+
+    // Define color palette for team events
+    const teamColors = [
+      '#E3F2FD', // Light blue
+      '#F3E5F5', // Light purple
+      '#E8F5E8', // Light green
+      '#FFF3E0', // Light orange
+      '#FCE4EC', // Light pink
+      '#E0F2F1', // Light teal
+      '#F5F5F5', // Light gray
+      '#FFF8E1'  // Light yellow
+    ];
+
+    // Create conditional formatting rules for each team competition
+    const rules = sheet.getConditionalFormatRules();
+    const range = sheet.getDataRange();
+
+    teamCompetitions.forEach((competition, index) => {
+      const color = teamColors[index % teamColors.length];
+      const rule = SpreadsheetApp.newConditionalFormatRule()
+        .whenTextEqualTo(competition)
+        .setBackground(color)
+        .setRanges([range])
+        .build();
+
+      rules.push(rule);
+      Logger.log(`Added formatting rule for ${competition} with color ${color}`);
+    });
+
+    // Apply all conditional formatting rules
+    sheet.setConditionalFormatRules(rules);
+
+    Logger.log(`Applied conditional formatting for ${teamCompetitions.length} team competitions`);
+  } catch (error) {
+    Logger.log('Error applying team event formatting: ' + error.toString());
   }
 }
 
