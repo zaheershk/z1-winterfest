@@ -1658,7 +1658,8 @@ function loadTopPerformers() {
         if (winnerData && winnerData.length > 0) {
             // Calculate and render top performers
             const topPerformers = calculateTopPerformers(winnerData);
-            renderTopPerformers(topPerformers);
+            const topPerformingFamilies = calculateTopPerformingFamilies(winnerData);
+            renderTopPerformers(topPerformers, topPerformingFamilies);
         } else {
             // No winners data available
             container.innerHTML = `
@@ -1911,6 +1912,62 @@ function calculateTopPerformers(winners) {
     return ageGroups;
 }
 
+function calculateTopPerformingFamilies(winners) {
+    // Points system: 2 points for winners, 1 point for runner-ups
+    const familyPointsMap = new Map();
+
+    winners.forEach(competition => {
+        // Process winners (2 points each)
+        competition.winners.forEach(winner => {
+            const apartment = winner.apartment.trim().toLowerCase();
+            if (!familyPointsMap.has(apartment)) {
+                familyPointsMap.set(apartment, {
+                    apartment: winner.apartment.trim(),
+                    points: 0,
+                    winners: 0,
+                    runnerUps: 0
+                });
+            }
+            familyPointsMap.get(apartment).points += 2;
+            familyPointsMap.get(apartment).winners += 1;
+        });
+
+        // Process runner-ups (1 point each)
+        competition.runnerUps.forEach(runnerUp => {
+            const apartment = runnerUp.apartment.trim().toLowerCase();
+            if (!familyPointsMap.has(apartment)) {
+                familyPointsMap.set(apartment, {
+                    apartment: runnerUp.apartment.trim(),
+                    points: 0,
+                    winners: 0,
+                    runnerUps: 0
+                });
+            }
+            familyPointsMap.get(apartment).points += 1;
+            familyPointsMap.get(apartment).runnerUps += 1;
+        });
+    });
+
+    // Convert to array and sort by points (descending)
+    const families = Array.from(familyPointsMap.values())
+        .sort((a, b) => b.points - a.points);
+
+    // Assign ranks, handling ties
+    let currentRank = 1;
+    let previousPoints = -1;
+
+    families.forEach((family, index) => {
+        if (family.points !== previousPoints) {
+            currentRank = index + 1;
+            previousPoints = family.points;
+        }
+        family.rank = currentRank;
+    });
+
+    // Return only top 2 families
+    return families.filter(family => family.rank <= 2);
+}
+
 function getTopPerformerAgeGroup(ageGroup) {
     if (!ageGroup) return null;
 
@@ -1932,7 +1989,7 @@ function getTopPerformerAgeGroup(ageGroup) {
     return null; // Not one of our target age groups
 }
 
-function renderTopPerformers(topPerformers) {
+function renderTopPerformers(topPerformers, topPerformingFamilies) {
     const container = document.getElementById('topPerformersContainer');
 
     // Check if we have any performers to show
@@ -1996,6 +2053,39 @@ function renderTopPerformers(topPerformers) {
             </div>
         `;
     });
+
+    // Add Top Performing Families section
+    if (topPerformingFamilies && topPerformingFamilies.length > 0) {
+        html += `
+            <div class="top-performers-column">
+                <div class="age-group-header">
+                    <h4>Top Performing Families</h4>
+                </div>
+                <div class="performers-table-container">
+                    <table class="performers-table">
+                        <tbody>
+        `;
+
+        topPerformingFamilies.forEach(family => {
+            html += `
+                <tr class="performer-row rank-${family.rank}">
+                    <td class="performer-rank-cell">${family.rank}</td>
+                    <td class="performer-details-cell">
+                        <div class="performer-name">${family.apartment}</div>
+                        <div class="performer-apartment">${family.winners} Winners, ${family.runnerUps} Runner-ups</div>
+                    </td>
+                    <td class="performer-points-cell">${family.points}</td>
+                </tr>
+            `;
+        });
+
+        html += `
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
 
     container.innerHTML = html;
 }
