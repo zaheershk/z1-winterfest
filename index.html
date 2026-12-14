@@ -4,893 +4,209 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Z1 Winterfest</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <meta name="theme-color" content="#0b1033" />
+    <title>Z1 Winterfest 2026 - Zero Night Edition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Noto+Sans+Oriya:wght@400;600&family=Poppins:wght@400;500;600&family=Righteous&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="theme.css?v=20261214">
 </head>
 
 <body>
-    <div class="mobile-container">
-        <!-- Mobile Header -->
-        <header class="mobile-header">
-            <div class="brand">
-                <h1>Z1 Winterfest 2025</h1>
-            </div>
-        </header>
-
-        <!-- Registration Closed Banner -->
-        <div class="registration-closed-banner">
-            <div class="running-text">
-                🎉 Winterfest 2025 Registrations are now closed. Thank you for your participation! 🎉
-            </div>
+    <!-- ============ HERO ============ -->
+    <header class="hero">
+        <div class="stars" aria-hidden="true"></div>
+        <div class="lang-toggle" role="group" aria-label="Language">
+            <button type="button" data-lang="en" aria-pressed="true">English</button>
+            <button type="button" data-lang="or" aria-pressed="false">ଓଡ଼ିଆ</button>
         </div>
+        <svg class="hero-art" viewBox="0 0 200 110" aria-hidden="true">
+            <path d="M100 8 L100 22" stroke="#e8b45c" stroke-width="2"/>
+            <path d="M100 8 L116 13 L100 18Z" fill="#c9d3ee"/>
+            <path d="M30 100 L100 22 L170 100Z" fill="#fff"/>
+            <path d="M100 22 L72 100 L88 100Z M100 22 L128 100 L112 100Z M100 22 L44 100 L58 100Z M100 22 L156 100 L142 100Z" fill="#d7263d"/>
+            <path d="M92 100 Q100 70 108 100Z" fill="#3a1d2e"/>
+            <g stroke="#e8b45c" stroke-width="1.6" fill="none" stroke-linecap="round">
+                <path d="M20 90 Q8 60 22 38"/><path d="M28 92 Q22 66 38 50"/>
+                <path d="M180 90 Q192 60 178 38"/><path d="M172 92 Q178 66 162 50"/>
+            </g>
+        </svg>
+        <p class="hero-kicker">Z1</p>
+        <h1 class="hero-title">WINTERFEST</h1>
+        <p class="hero-edition" data-i18n="hero.edition">ZERO NIGHT EDITION</p>
+        <p class="hero-tagline" data-i18n="hero.tagline">Step into the magic</p>
+        <ul class="hero-dates">
+            <li><b data-i18n="hero.d1.b">19 - 27 Dec</b><span data-i18n="hero.d1.s">Games and competitions</span></li>
+            <li><b data-i18n="hero.d2.b">27 Dec</b><span data-i18n="hero.d2.s">Residents' Fashion Show and cultural programs</span></li>
+            <li><b data-i18n="hero.d3.b">31 Dec</b><span data-i18n="hero.d3.s">Winterfest Carnival</span></li>
+        </ul>
+        <a class="btn-gold" href="#register" data-i18n="hero.cta">Register now</a>
+    </header>
 
-        <!-- Mobile Main -->
-        <main class="mobile-main">
-            <!-- Navigation Bar -->
-            <nav class="mobile-nav" id="mobile-nav">
-                <button class="mobile-nav-btn active" id="nav-information">
-                    <i class="fas fa-info-circle"></i>
-                    <span>Information</span>
-                </button>
-                <button class="mobile-nav-btn" id="nav-registration">
-                    <i class="fas fa-user-plus"></i>
-                    <span>Registration</span>
-                </button>
-                <button class="mobile-nav-btn" id="nav-checkout">
-                    <i class="fas fa-shopping-cart"></i>
-                    <span>Checkout</span>
-                </button>
-                <button class="mobile-nav-btn" id="nav-dashboard">
-                    <i class="fas fa-chart-line"></i>
-                    <span>Dashboard</span>
-                </button>
-                <button class="mobile-nav-btn" id="nav-feedback">
-                    <i class="fas fa-comments"></i>
-                    <span>Feedback</span>
-                </button>
-                <button class="mobile-nav-btn" id="nav-admin">
-                    <i class="fas fa-question-circle"></i>
-                    <span>Admin</span>
-                </button>
-            </nav>
+    <main class="page">
+        <!-- ============ KEY INFO ============ -->
+        <section class="info-cards" aria-label="Key information">
+            <div class="info-card">
+                <div class="info-big" data-i18n="info.fee.big">Rs 100 per flat</div>
+                <p data-i18n="info.fee.txt">Pay just once for your whole family.</p>
+            </div>
+            <div class="info-card">
+                <div class="info-big" data-i18n="info.walk.big">Just walk in!</div>
+                <p data-i18n-html="info.walk.txt"></p>
+            </div>
+        </section>
 
-            <!-- Sections -->
-            <section id="information-section" class="mobile-section active">
-                <div class="container py-3">
-                    <!-- Welcome Section -->
-                    <section class="mb-3">
-                        <div class="section-header">
-                            <h1>Instructions</h1>
-                        </div>
-                        <ul class="bullet-points">
-                            <li>Click on <strong>"Register"</strong> to begin.</li>
-                            <li>Follow the guided process, to fill and submit participation details of
-                                <strong>all family members</strong> in your flat at once.
-                            </li>
-                            <li>Registration closes <strong>3rd November 2025.</strong></li>
-                        </ul>
-                        <!-- Register Button - Prominent placement -->
-                        <section class="text-start mt-4 mb-4">
-                            <button class="green-btn btn-lg" id="registerParticipantBtn">
-                                <i class="fas fa-user-plus"></i> Register
-                            </button>
-                        </section>
-                    </section>
-                    <!-- Fees Section -->
-                    <section class="mb-3">
-                        <div class="section-header">
-                            <h1>Fees</h1>
-                        </div>
-                        <ul class="bullet-points">
-                            <li>Participation fee is <strong>Rs.700/- per flat.</strong> To be paid <strong>only
-                                    once</strong>, irrespective of number of registrations from the flat.</li>
-                            <li>For Master Chef (18+), there is a <strong>refundable</strong> fee of <strong>Rs.1500/-
-                                    per
-                                    participant.</strong> This is to ensure commitment to the competition as it requires
-                                several provisions to be arranged.</li>
-                            <li>For Food Stall, the fee is <strong>Rs. 800/- per day
-                                    per stall</strong> (on first come first serve basis).</li>
-                        </ul>
-                    </section>
-                    <!-- Event Schedule Section -->
-                    <section class="mb-3">
-                        <div class="section-header">
-                            <h2>Schedule</h2>
-                        </div>
-                        <img src="resources/schedule.png" alt="Schedule" class="img-fluid" />
-                    </section>
-                </div>
-            </section>
+        <!-- ============ SCHEDULE (festival trail) ============ -->
+        <section class="card" id="schedule" aria-labelledby="sched-h">
+            <h2 id="sched-h" data-i18n="sched.h">What is happening, and when</h2>
+            <p class="muted" data-i18n="sched.sub">Tap any event to see the details.</p>
+            <div class="svg-wrap"><svg id="scheduleSvg" role="group" aria-label="Festival schedule"></svg></div>
+            <div class="legend">
+                <span><i class="dot" style="background:#7bd88f"></i><span data-i18n="legend.lawn">Central Lawn</span></span>
+                <span><i class="dot" style="background:#6cb6ff"></i><span data-i18n="legend.prana">Club Prana</span></span>
+                <span><i class="bang">!</i><span data-i18n="legend.reg">Register first</span></span>
+            </div>
+            <p class="muted small" data-i18n="legend.note">Both places are inside our campus.</p>
+        </section>
 
-            <section id="registration-section" class="mobile-section">
-                <div class="container py-3">
-                    <form id="registrationForm">
-                        <!-- Participant Information Section -->
-                        <section class="mb-3" id="participantSection">
-                            <div class="section-header">
-                                <h2>Participant Information</h2>
-                            </div>
-                            <!-- Tower -->
-                            <div class="mb-3">
-                                <label for="tower" class="form-label" style="font-weight: bold;">Tower</label>
-                                <select class="form-select" id="tower" required>
-                                    <option value="">Select Tower</option>
-                                    <option value="Tower A">Tower A</option>
-                                    <option value="Tower B">Tower B</option>
-                                    <option value="Tower C">Tower C</option>
-                                    <option value="Tower D">Tower D</option>
-                                    <option value="Tower E">Tower E</option>
-                                    <option value="Tower F">Tower F</option>
-                                    <option value="Tower G">Tower G</option>
-                                    <option value="Tower 1">Tower 1</option>
-                                    <option value="Tower 2">Tower 2</option>
-                                    <option value="Tower 3">Tower 3</option>
-                                    <option value="Tower 4">Tower 4</option>
-                                    <option value="Tower 5">Tower 5</option>
-                                    <option value="Tower 6">Tower 6</option>
-                                    <option value="Tower 7">Tower 7</option>
-                                    <option value="Tower 8">Tower 8</option>
-                                </select>
-                            </div>
-                            <!-- Flat Number -->
-                            <div class="mb-3">
-                                <label for="flat" class="form-label" style="font-weight: bold;">Flat Number</label>
-                                <input type="number" class="form-control" id="flat" placeholder="Enter flat number"
-                                    required />
-                            </div>
-                            <!-- Email -->
-                            <div class="mb-3">
-                                <label for="email" class="form-label" style="font-weight: bold;">Email</label>
-                                <input type="email" class="form-control" id="email" placeholder="Enter email"
-                                    required />
-                            </div>
-                            <!-- Phone Number -->
-                            <div class="mb-3">
-                                <label for="phone" class="form-label" style="font-weight: bold;">Phone Number</label>
-                                <input type="tel" class="form-control" id="phoneNumber" name="phoneNumber"
-                                    pattern="^\+?(\d{1,4}[\s\-]?)?(\(?\d{1,3}\)?[\s\-]?)?[\d\s\-]{4,10}$"
-                                    title="Enter a valid phone number. Include country and area code if necessary."
-                                    placeholder="Enter phone number" required />
-                            </div>
-                            <!-- Name -->
-                            <div class="mb-3">
-                                <label for="name" class="form-label" style="font-weight: bold;">Name</label>
-                                <input type="text" class="form-control" id="name" placeholder="Enter full name"
-                                    required />
-                            </div>
-                            <!-- Gender -->
-                            <div class="mb-3">
-                                <label style="font-weight: bold;">Gender</label>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="gender" id="male" value="Male"
-                                        required />
-                                    <label class="form-check-label" for="male">Male</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="gender" id="female"
-                                        value="Female" />
-                                    <label class="form-check-label" for="female">Female</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="gender" id="other"
-                                        value="Other" />
-                                    <label class="form-check-label" for="other">Other</label>
-                                </div>
-                            </div>
-                            <!-- Age -->
-                            <div class="mb-3">
-                                <label for="age" class="form-label" style="font-weight: bold;">Age</label>
-                                <input type="number" class="form-control" id="age" placeholder="Enter age in years"
-                                    min="1" max="120" required />
-                            </div>
-                            <!-- Age Group -->
-                            <div class="mb-3">
-                                <label style="font-weight: bold;">Age Group</label>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="ageGroup" id="3-5" value="3-5"
-                                        onchange="handleAgeGroupChange(this.value)" required />
-                                    <label class="form-check-label" for="3-5">3-5</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="ageGroup" id="6-9" value="6-9"
-                                        onchange="handleAgeGroupChange(this.value)" required />
-                                    <label class="form-check-label" for="6-9">6-9</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="ageGroup" id="10-13"
-                                        value="10-13" onchange="handleAgeGroupChange(this.value)" required />
-                                    <label class="form-check-label" for="10-13">10-13</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="ageGroup" id="14-17"
-                                        value="14-17" onchange="handleAgeGroupChange(this.value)" required />
-                                    <label class="form-check-label" for="14-17">14-17</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="ageGroup" id="18-35"
-                                        value="18-35" onchange="handleAgeGroupChange(this.value)" required />
-                                    <label class="form-check-label" for="18-35">18-35</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="ageGroup" id="36-55"
-                                        value="36-55" onchange="handleAgeGroupChange(this.value)" required />
-                                    <label class="form-check-label" for="36-55">36-55</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="ageGroup" id="56+" value="56+"
-                                        onchange="handleAgeGroupChange(this.value)" required />
-                                    <label class="form-check-label" for="56+">56+</label>
-                                </div>
-                            </div>
-                        </section>
+        <!-- ============ REGISTRATION ============ -->
+        <section class="card" id="register" aria-labelledby="reg-h">
+            <h2 id="reg-h" data-i18n="reg.h">Register</h2>
 
-                        <!-- Registration Type Selection -->
-                        <section class="mb-3" id="registrationTypeSection" style="display: none;">
-                            <div class="section-header">
-                                <h2>Registration Type</h2>
-                            </div>
-                            <p style="color: #4b0082;">What would you like to register for?</p>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="registrationType"
-                                    id="competitionType" value="competition" required />
-                                <label class="form-check-label" for="competitionType">
-                                    <strong>Competition</strong> - Participate in an event
-                                </label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="registrationType" id="foodstallType"
-                                    value="foodstall" />
-                                <label class="form-check-label" for="foodstallType">
-                                    <strong>Food Stall</strong> - Book a food stall
-                                </label>
-                            </div>
-                        </section>
+            <ol class="stepper" id="stepper" aria-label="Progress">
+                <li data-step="1" class="active"><span>1</span><em data-i18n="step.flat">Your flat</em></li>
+                <li data-step="2"><span>2</span><em data-i18n="step.people">Family</em></li>
+                <li data-step="3"><span>3</span><em data-i18n="step.pay">Pay</em></li>
+            </ol>
 
-                        <!-- Competitions Section -->
-                        <section class="mb-3" id="competitionsSection" style="display: none;">
-                            <div class="section-header">
-                                <h2>Competitions</h2>
-                            </div>
-                            <div id="competitionsContainer" class="mt-3">
-                                <!-- Competitions will be populated here dynamically -->
-                            </div>
-                        </section>
+            <div class="error-box" id="errorBox" role="alert" hidden></div>
 
-                        <!-- Food Stall Section -->
-                        <section class="mb-3" id="foodstallSection" style="display: none;">
-                            <div class="section-header">
-                                <h2>Food Stalls</h2>
-                            </div>
-                            <p>Food Stall charges are <strong>Rs. 800 per day per stall</strong>.
-                            </p>
-                            <!-- Static Checkbox list for dates -->
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="date-9nov" value="Sunday, 9 Nov" />
-                                <label class="form-check-label" for="date-9nov">Sunday, 9 Nov</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="date-15nov"
-                                    value="Saturday, 15 Nov" />
-                                <label class="form-check-label" for="date-15nov">Saturday, 15 Nov</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="date-16nov"
-                                    value="Sunday, 16 Nov" />
-                                <label class="form-check-label" for="date-16nov">Sunday, 16 Nov</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="date-22nov"
-                                    value="Saturday, 22 Nov" />
-                                <label class="form-check-label" for="date-22nov">Saturday, 22 Nov</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="date-23nov"
-                                    value="Sunday, 23 Nov" />
-                                <label class="form-check-label" for="date-23nov">Sunday, 23 Nov</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="date-29nov"
-                                    value="Saturday, 29 Nov" />
-                                <label class="form-check-label" for="date-29nov">Saturday, 29 Nov</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="date-30nov"
-                                    value="Sunday, 30 Nov" />
-                                <label class="form-check-label" for="date-30nov">Sunday, 30 Nov</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="date-6dec"
-                                    value="Saturday, 6 Dec" />
-                                <label class="form-check-label" for="date-6dec">Saturday, 6 Dec</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="date-7dec" value="Sunday, 7 Dec" />
-                                <label class="form-check-label" for="date-7dec">Sunday, 7 Dec</label>
-                            </div>
-                            <div>&nbsp;</div>
-                            <!-- Food Menu -->
-                            <label for="foodMenu" class="form-label">Please mention your <strong>Food menu</strong>. We
-                                will not accept booking without this information.</label>
-                            <textarea class="form-control" id="foodMenu" rows="3" required></textarea>
-                        </section>
-
-                        <!-- Next Step Button (appears after registration type details are filled) -->
-                        <section class="mb-3" id="nextStepSection" style="display: none;">
-                            <div class="text-center">
-                                <button type="button" class="modern-btn" id="nextStepBtn">
-                                    Next <i class="fas fa-arrow-right"></i>
-                                </button>
-                            </div>
-                        </section>
-
-                        <!-- Add Another Participant Question (for competitions only) -->
-                        <section class="mb-3" id="addAnotherSection" style="display: none;">
-                            <div class="section-header">
-                                <h2>Add Another Participant</h2>
-                            </div>
-                            <p>Do you want to submit details of another participant from your Flat?</p>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="addAnother" id="addAnotherYes"
-                                    value="yes" />
-                                <label class="form-check-label" for="addAnotherYes">Yes</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="addAnother" id="addAnotherNo"
-                                    value="no" />
-                                <label class="form-check-label" for="addAnotherNo">No</label>
-                            </div>
-                        </section>
-
-                        <!-- Food Stall Question (appears after add another No) -->
-                        <section class="mb-3" id="foodStallQuestionSection" style="display: none;">
-                            <div class="section-header">
-                                <h2>Food Stall Booking</h2>
-                            </div>
-                            <p>Would you like to book a <strong>food stall</strong> for WinterFest?</p>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="foodStallInterest" id="foodStallYes"
-                                    value="yes" />
-                                <label class="form-check-label" for="foodStallYes">Yes, I want to book a food
-                                    stall</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="foodStallInterest" id="foodStallNo"
-                                    value="no" />
-                                <label class="form-check-label" for="foodStallNo">No, proceed to checkout</label>
-                            </div>
-                        </section>
-
-                        <!-- Action Buttons -->
-                        <section class="mb-3" id="actionButtonsSection" style="display: none;">
-                            <div class="button-row">
-                                <button type="button" class="modern-btn" id="backBtn" style="display: none;">
-                                    <i class="fas fa-arrow-left"></i> Back
-                                </button>
-                                <button type="button" class="modern-btn" id="continueBtn">
-                                    Continue <i class="fas fa-arrow-right"></i>
-                                </button>
-                                <button type="button" class="modern-btn" id="addToCartBtn" style="display: none;">
-                                    <i class="fas fa-arrow-right"></i> Proceed
-                                </button>
-                            </div>
-                        </section>
-                    </form>
-                </div>
-            </section>
-
-            <section id="checkout-section" class="mobile-section">
-                <div class="container py-3">
-
-                    <!-- Cart Items -->
-                    <section class="mb-3" id="cartSection">
-                        <div class="section-header">
-                            <h3>Registration Summary</h3>
-                        </div>
-                        <div id="flatDisplay" class="mb-3 d-flex justify-content-between align-items-center"
-                            style="display: none;">
-                            <strong style="color: #2e8b57; text-decoration: underline;"><span
-                                    id="flatNumberDisplay"></span></strong>
-                            <button class="green-btn btn-sm" id="registerParticipantBtnCheckout" style="display: none;">
-                                <i class="fas fa-user-plus"></i> Register
-                            </button>
-                        </div>
-                        <div id="cartItems" class="table-responsive">
-                            <table class="table table-striped" id="cartTable">
-                                <thead>
-                                    <tr>
-                                        <th>Name</th>
-                                        <th>Age Group</th>
-                                        <th>Details</th>
-                                        <th>Delete</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="cartTableBody">
-                                    <tr>
-                                        <td colspan="4" class="text-muted">No participants registered yet. Add
-                                            participants from the Registration tab.</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </section>
-
-                    <!-- Acknowledgement Section -->
-                    <section class="mb-3" id="checkoutRulesSection">
-                        <div class="section-header">
-                            <h3>Acknowledgement</h3>
-                        </div>
-                        <div>
-                            &nbsp
-                            <strong>General Rules</strong>
-                            <ul class="bullet-points">
-                                <li>Participants must be residents of Z1.</li>
-                                <li>Participants can only play in their own age category as specified for that event.
-                                </li>
-                                <li>For age validation (if required), organizers may request for age proof of
-                                    participants.</li>
-                                <li>Participants must arrive on time as per schedule.</li>
-                                <li>If an event doesn't have a minimum of 4 individual/ team participation, it will be
-                                    canceled.</li>
-                                <li>Participants from the senior most age category can choose to drop down to the
-                                    previous age category.</li>
-                                <li>Each contest will have a Winner and a Runners-up. The decision of Referee/ Umpire/
-                                    Linesman/ Judge will be final.</li>
-                            </ul>
-                            &nbsp
-                            <strong>Racket games</strong>
-                            <ul class="bullet-points">
-                                <li>Racket games (Badminton, Lawn Tennis and Table Tennis) will be conducted as a
-                                    separate event in the month of January 2026.</li>
-                            </ul>
-                            &nbsp
-                            <strong>Other competition specific rules</strong>
-                            <ul class="bullet-points">
-                                <li><a href="https://docs.google.com/document/d/1EUnWgDcVhlrTkoVywzcK4QaX3brwhjpDzyb3KEk5f8A"
-                                        target="_blank">View Competition Rules</a></li>
-                            </ul>
-
-                            <div class="acknowledgement-highlight">
-                                <div class="form-check mb-3">
-                                    <input class="form-check-input" type="checkbox" id="checkoutAcknowledge" required />
-                                    <label class="form-check-label" for="checkoutAcknowledge">
-                                        <strong>I have read and agree to the Z1 Winterfest 2025 rules.</strong>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-
-                    <!-- Checkout Navigation -->
-                    <section class="mb-3" id="checkoutNavigationSection">
-                        <div class="text-start">
-                            <button type="button" class="modern-btn" id="checkoutBackBtn" style="display: none;">
-                                <i class="fas fa-arrow-left"></i> Back
-                            </button>
-                            <button type="button" class="modern-btn" id="checkoutNextBtn">
-                                Next <i class="fas fa-arrow-right"></i>
-                            </button>
-                        </div>
-                    </section>
-
-                    <!-- Payment Section -->
-                    <section class="mb-3" id="checkoutPaymentSection">
-                        <div class="section-header">
-                            <h3>Payment</h3>
-                        </div>
-                        <p>Please choose the appropriate option! &nbsp</p>
-                        <strong style="color: #4CAF50;">Option 1 :</strong>
-                        <p>
-                            If this is the <strong>first time</strong> you are registering from your flat
-                            <br />
-                            <strong>- OR -</strong>
-                            <br />
-                            If you are registering for <strong>additional Food Stall(s)</strong> now, select this
-                            option, pay the amount below and attach payment screenshot.
-                        </p>
-                        <p id="checkoutTotalCharge" style="color: #4b0082;">Total Amount to be paid: INR 0</p>
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="checkoutPaymentOption"
-                                id="checkoutOption1" value="I am paying for participation and/or food stall now." />
-                            <label class="form-check-label" for="checkoutOption1">I am paying for participation and/or
-                                food stall now.</label>
-                        </div>
-                        <div class="dividerthin"></div>
-                        <strong style="color: #4CAF50;">Option 2 :</strong>
-                        <p>
-                            If you have previously paid for your flat, and you are only registering <strong>additional
-                                participation</strong> now, select this option and attach <strong>previous</strong>
-                            payment screenshot.
-                        </p>
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="checkoutPaymentOption"
-                                id="checkoutOption2" value="I have previously paid for my flat." />
-                            <label class="form-check-label" for="checkoutOption2">I have previously paid for my
-                                flat.</label>
-                        </div>
-                        <div class="dividerthin"></div>
-                        <div class="mb-3">
-                            <p style="color: #4b0082;">
-                                <strong>Pay via UPI:</strong>
-                            </p>
-                            <p>
-                                Use below QR code or below UPI ID
-                                <strong>vyapar.171174085726@hdfcbank</strong>
-                            </p>
-                            <div style="text-align: center;">
-                                <img src="resources/qrcode.png" alt="QRcode" style="max-width: 200px;" />
-                            </div>
-                        </div>
-                        <div class="mb-3">
-                            <label for="checkoutPaymentConfirmation" class="form-label">Upload Payment
-                                Screenshot</label>
-                            <input type="file" class="form-control" id="checkoutPaymentConfirmation" accept="image/*"
-                                required />
-                        </div>
-                        <!-- Submit Button -->
-                        <div class="text-center mb-3" id="submitButtonContainer" style="display: none;">
-                            <button type="button" class="green-btn btn-lg" id="finalSubmitBtn">
-                                <i class="fas fa-paper-plane"></i> Submit Registrations
-                            </button>
-                        </div>
-                        <!-- Payment Navigation -->
-                        <div class="text-start" id="paymentNavigationSection">
-                            <button type="button" class="modern-btn" id="paymentBackBtn">
-                                <i class="fas fa-arrow-left"></i> Back
-                            </button>
-                        </div>
-                    </section>
-                </div>
-            </section>
-
-            <section id="dashboard-section" class="mobile-section">
-                <div class="container py-3">
-                    <!-- Modern Toggle Switch -->
-                    <div class="dashboard-toggle-container mb-4">
-                        <div class="dashboard-toggle">
-                            <input type="checkbox" id="dashboardToggle" class="dashboard-toggle-input">
-                            <label for="dashboardToggle" class="dashboard-toggle-label">
-                                <span class="dashboard-toggle-option dashboard-toggle-winners active">
-                                    <i class="fas fa-trophy"></i>
-                                    <span class="toggle-text">Winners</span>
-                                </span>
-                                <span class="dashboard-toggle-option dashboard-toggle-search">
-                                    <i class="fas fa-search"></i>
-                                    <span class="toggle-text">Search</span>
-                                </span>
-                                <span class="dashboard-toggle-slider"></span>
-                            </label>
-                        </div>
+            <!-- Step 1 -->
+            <form class="step active" id="step1" novalidate autocomplete="on">
+                <h3 data-i18n="s1.h">About your flat</h3>
+                <div class="row2">
+                    <div class="field">
+                        <label for="tower" data-i18n="s1.tower">Tower</label>
+                        <select id="tower" required></select>
                     </div>
-
-                    <!-- Toggle Content -->
-                    <div class="dashboard-content">
-                        <!-- Winner Dashboard Content -->
-                        <div id="winners-content" class="dashboard-panel active">
-                            <div class="section-header mb-4">
-                                <h2>Winner Dashboard</h2>
-                                <p class="text-muted">Celebrating our Winterfest champions!</p>
-                            </div>
-
-                            <!-- Winner Dashboard Content -->
-                            <div id="winnerDashboardContent">
-                                <!-- Show Top Performers Button -->
-                                <div class="mb-4" id="topPerformersBtnContainer" style="display: none;">
-                                    <button type="button" class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2 py-2" id="showTopPerformersBtn" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; box-shadow: 0 3px 10px rgba(102, 126, 234, 0.25); font-size: 0.95rem;">
-                                        <i class="fas fa-trophy fa-sm"></i>
-                                        <span>Show Top Performers</span>
-                                    </button>
-                                </div>
-
-                                <!-- Filter Controls -->
-                                <div id="winnerFilters" class="winner-filters mb-4" style="display: none;">
-                                    <div class="row g-3 align-items-end">
-                                        <div class="col-md-4">
-                                            <label for="filterCategory" class="form-label fw-bold">Competition Category</label>
-                                            <select class="form-select" id="filterCategory">
-                                                <option value="">All Categories</option>
-                                            </select>
-                                        </div>
-                                        <div class="col-md-4">
-                                            <label for="filterCompetition" class="form-label fw-bold">Competition Name</label>
-                                            <select class="form-select" id="filterCompetition" disabled>
-                                                <option value="">All Competitions</option>
-                                            </select>
-                                        </div>
-                                        <div class="col-md-4">
-                                            <label for="filterAgeGroup" class="form-label fw-bold">Age Group</label>
-                                            <select class="form-select" id="filterAgeGroup" disabled>
-                                                <option value="">All Age Groups</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="mt-3 text-end">
-                                        <button type="button" class="green-btn btn-sm" id="clearFilters">
-                                            <i class="fas fa-times"></i> Clear Filters
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div class="text-center py-5" id="winnerLoadingState" style="display: none;">
-                                    <div class="spinner-border text-primary" role="status">
-                                        <span class="visually-hidden">Loading winners...</span>
-                                    </div>
-                                    <p class="mt-3">Loading winner information...</p>
-                                </div>
-
-                                <div id="winnerDashboardContainer" style="display: none;">
-                                    <!-- Winners will be populated here -->
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Search Content -->
-                        <div id="search-content" class="dashboard-panel">
-                            <div class="section-header mb-4">
-                                <h2>Search Registrations</h2>
-                            </div>
-
-                            <!-- Search Form -->
-                            <div class="mb-3">
-                                <div class="row g-3 align-items-end">
-                                    <div class="col-md-5">
-                                        <label for="dashboardApartment" class="form-label"
-                                            style="font-weight: bold;">Apartment</label>
-                                        <input type="text" class="form-control" id="dashboardApartment"
-                                            placeholder="Start typing apartment (Tower - Flat)">
-                                    </div>
-                                    <div class="col-md-5">
-                                        <label for="dashboardName" class="form-label" style="font-weight: bold;">Name</label>
-                                        <input type="text" class="form-control" id="dashboardName"
-                                            placeholder="Enter name (minimum 5 characters)">
-                                    </div>
-                                    <div class="col-md-2">
-                                        <button type="button"
-                                            class="modern-btn w-100 d-flex align-items-center justify-content-center"
-                                            id="dashboardSearchBtn" style="height: 38px;">
-                                            <i class="fas fa-search"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Search Results -->
-                            <div id="dashboardResultsSection" style="display: none;">
-                                <div class="d-flex justify-content-between align-items-center mb-3">
-                                    <div id="dashboardFlatDisplay" style="display: none;">
-                                        <strong style="color: #2e8b57; text-decoration: underline;">
-                                            <span id="dashboardFlatNumberDisplay"></span>
-                                        </strong>
-                                    </div>
-                                    <button class="green-btn" id="dashboardRegisterBtn" style="display: none;">
-                                        <i class="fas fa-user-plus"></i> Register
-                                    </button>
-                                </div>
-                                <div id="dashboardResults" class="table-responsive">
-                                    <table class="table table-striped" id="dashboardTable">
-                                        <thead>
-                                            <tr>
-                                                <th>Name</th>
-                                                <th>Age Group</th>
-                                                <th>Details</th>
-                                                <th>Actions</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="dashboardTableBody">
-                                            <tr>
-                                                <td colspan="4" class="text-muted">No results found. Try adjusting your search
-                                                criteria.</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
+                    <div class="field">
+                        <label for="flat" data-i18n="s1.flat">Flat number</label>
+                        <input id="flat" type="text" inputmode="numeric" data-i18n-ph="s1.flatph" placeholder="Example: 1204" autocomplete="off" required />
                     </div>
                 </div>
-            </section>            <section id="admin-section" class="mobile-section">
-                <div class="container py-3">
-                    <div class="section-header">
-                        <h2>Admin</h2>
+                <div class="field">
+                    <label for="email" data-i18n="s1.email">Email</label>
+                    <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required />
+                </div>
+                <div class="field">
+                    <label for="phone" data-i18n="s1.phone">Mobile number</label>
+                    <input id="phone" type="tel" inputmode="tel" autocomplete="tel" data-i18n-ph="s1.phoneph" placeholder="10-digit number" required />
+                </div>
+                <button class="btn-gold full" type="submit" data-i18n="s1.next">Next</button>
+            </form>
+
+            <!-- Step 2 -->
+            <div class="step" id="step2">
+                <h3 data-i18n="s2.h">Who is joining?</h3>
+                <p class="muted small" data-i18n="s2.help">Add your family members one by one. We show only the events each person can join.</p>
+
+                <div id="peopleList" class="people-list"></div>
+
+                <form id="personForm" class="person-form" novalidate>
+                    <h4 id="personFormTitle" data-i18n="person.add">Add a person</h4>
+                    <div class="field">
+                        <label for="pName" data-i18n="person.name">Name</label>
+                        <input id="pName" type="text" autocomplete="off" data-i18n-ph="person.nameph" placeholder="Full name" required />
                     </div>
-                    <div class="row g-3">
-                        <div class="col-12" id="winner-panel">
-                            <div class="admin-panel">
-                                <button class="green-btn admin-panel-btn" onclick="window.location.href='winner.html'">
-                                    <i class="fas fa-external-link-alt"></i> Launch
-                                </button>
-                                <div class="admin-panel-content">
-                                    <i class="fas fa-trophy fa-2x text-primary mb-2"></i>
-                                    <h6 class="admin-panel-title">Winner Entry</h6>
-                                    <p class="admin-panel-text">Record competition winners and results (Volunteers only)
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-12" id="expense-panel">
-                            <div class="admin-panel">
-                                <button class="green-btn admin-panel-btn"
-                                    onclick="window.location.href='expense.html'">
-                                    <i class="fas fa-external-link-alt"></i> Launch
-                                </button>
-                                <div class="admin-panel-content">
-                                    <i class="fas fa-money-bill-wave fa-2x text-warning mb-2"></i>
-                                    <h6 class="admin-panel-title">Expense Reimbursement</h6>
-                                    <p class="admin-panel-text">Submit expense reimbursement requests (Volunteers only)
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-12">
-                            <div class="admin-panel">
-                                <button class="green-btn admin-panel-btn" onclick="window.location.href='refund.html'">
-                                    <i class="fas fa-external-link-alt"></i> Launch
-                                </button>
-                                <div class="admin-panel-content">
-                                    <i class="fas fa-undo-alt fa-2x text-success mb-2"></i>
-                                    <h6 class="admin-panel-title">Fee Refund</h6>
-                                    <p class="admin-panel-text">Process refund requests for participants</p>
-                                </div>
-                            </div>
+                    <div class="field">
+                        <label id="genderLabel" data-i18n="person.gender">Gender</label>
+                        <div class="seg" role="radiogroup" aria-labelledby="genderLabel" id="genderSeg">
+                            <button type="button" role="radio" aria-checked="false" data-v="Male" data-i18n="g.Male">Male</button>
+                            <button type="button" role="radio" aria-checked="false" data-v="Female" data-i18n="g.Female">Female</button>
+                            <button type="button" role="radio" aria-checked="false" data-v="Other" data-i18n="g.Other">Other</button>
                         </div>
                     </div>
-                </div>
-            </section>
-
-            <!-- Feedback Section -->
-            <section id="feedback-section" class="mobile-section">
-                <div class="container py-3">
-                    <div class="section-header mb-4">
-                        <h2>Feedback</h2>
-                        <p class="text-muted">Share your thoughts, suggestions, and feedback about Winterfest 2025</p>
+                    <div class="field narrow">
+                        <label for="pAge" data-i18n="person.age">Age (in years)</label>
+                        <input id="pAge" type="number" inputmode="numeric" min="3" max="120" data-i18n-ph="person.ageph" placeholder="Example: 9" required />
                     </div>
 
-                    <!-- Feedback Cards Container -->
-                    <div id="feedbackContainer" class="feedback-container">
-                        <!-- Feedback cards will be loaded here -->
-                        <div class="text-center py-5" id="feedbackLoadingState">
-                            <i class="fas fa-spinner fa-spin fa-2x text-primary mb-3"></i>
-                            <p class="text-muted">Loading feedback...</p>
-                        </div>
+                    <div id="eventsBlock" hidden>
+                        <label class="events-title" data-i18n="events.h">Pick events (you can skip this)</label>
+                        <p class="muted small" data-i18n="events.help">Tap to pick. Master Chef and Ramp Walk are the only ones where you must register.</p>
+                        <div id="eventsList"></div>
+                        <p class="muted small" id="eventsNone"></p>
                     </div>
 
-                    <!-- Floating Action Button -->
-                    <button id="feedbackFab" class="feedback-fab" title="Submit Feedback">
-                        <i class="fas fa-plus"></i>
-                        <span class="fab-text">Feedback</span>
-                    </button>
-                </div>
-            </section>
-        </main>
-    </div>
-    <div id="loadingSpinner" class="loader" hidden></div>
-    <div id="loadingOverlay" class="overlay" hidden></div>
-
-    <!-- Custom Alert Modal -->
-    <div id="alertModal" class="alert-modal">
-        <div class="alert-modal-content">
-            <div class="alert-modal-header">
-                <h3 id="alertModalTitle">Notification</h3>
-                <span class="alert-modal-close" onclick="hideAlertModal()">&times;</span>
-            </div>
-            <div class="alert-modal-body">
-                <p id="alertModalMessage">Message goes here</p>
-            </div>
-            <div class="alert-modal-footer">
-                <button id="alertModalOkBtn" class="alert-modal-btn" onclick="hideAlertModal()">OK</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Email Input Modal -->
-    <div id="emailModal" class="alert-modal" onclick="hideEmailModal()">
-        <div class="alert-modal-content" onclick="event.stopPropagation()">
-            <div class="alert-modal-header">
-                <h3>Volunteer Authorization</h3>
-                <span class="alert-modal-close" onclick="hideEmailModal()">&times;</span>
-            </div>
-            <div class="alert-modal-body">
-                <p>Please enter your email address to access admin features:</p>
-                <input type="email" id="volunteerEmail" class="form-control" placeholder="Enter your email" required>
-            </div>
-            <div class="alert-modal-footer">
-                <button id="emailSubmitBtn" class="alert-modal-btn" onclick="checkVolunteerByEmail()">Submit</button>
-                <button id="emailCancelBtn" class="alert-modal-btn" onclick="hideEmailModal()">Cancel</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Top Performers Modal -->
-    <div id="topPerformersModal" class="alert-modal">
-        <div class="alert-modal-content">
-            <div class="alert-modal-header">
-                <h3><i class="fas fa-trophy"></i> Top Performers</h3>
-                <span class="alert-modal-close" onclick="hideTopPerformersModal()">&times;</span>
-            </div>
-            <div class="alert-modal-body">
-                <p class="text-muted mb-4">Who will be the champions this year?</p>
-                <div id="topPerformersContainer" class="top-performers-grid">
-                    <!-- Top performers will be populated here -->
-                </div>
-            </div>
-            <div class="alert-modal-footer">
-                <button class="alert-modal-btn" onclick="hideTopPerformersModal()">Close</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Edit Competitions Modal -->
-    <div id="editModal" class="modal fade" tabindex="-1">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Edit Competitions</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Participant:</label>
-                        <p id="editParticipantName" class="mb-1"></p>
-                        <small class="text-muted">Age Group: <span id="editAgeGroup"></span></small>
-                    </div>
-                    <div id="editCompetitionsContainer">
-                        <!-- Competitions will be populated here -->
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-primary" id="saveEditBtn">
-                        <i class="fas fa-save"></i> Save
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Feedback Modal -->
-    <div id="feedbackModal" class="alert-modal" onclick="hideFeedbackModal()">
-        <div class="alert-modal-content" onclick="event.stopPropagation()">
-            <div class="alert-modal-header">
-                <h3>Submit Feedback</h3>
-                <span class="alert-modal-close" onclick="hideFeedbackModal()">&times;</span>
-            </div>
-            <div class="alert-modal-body">
-                <form id="feedbackForm">
-                    <div class="mb-3">
-                        <label for="feedbackType" class="form-label fw-bold">Feedback Type</label>
-                        <select class="form-select" id="feedbackType" required>
-                            <option value="">Select feedback type</option>
-                            <option value="grievance">Grievance</option>
-                            <option value="suggestion">Suggestion</option>
-                            <option value="appreciation">Appreciation</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label for="feedbackText" class="form-label fw-bold">Your Feedback</label>
-                        <textarea class="form-control" id="feedbackText" rows="4" 
-                            placeholder="Please share your feedback..." required></textarea>
+                    <div class="btn-row">
+                        <button type="button" class="btn-ghost" id="cancelPersonBtn" hidden data-i18n="btn.clear">Clear</button>
+                        <button type="submit" class="btn-gold" id="savePersonBtn" data-i18n="btn.save">Save this person</button>
                     </div>
                 </form>
-            </div>
-            <div class="alert-modal-footer">
-                <button type="button" class="alert-modal-btn" onclick="hideFeedbackModal()">Cancel</button>
-                <button type="button" class="green-btn" id="submitFeedbackBtn" onclick="submitFeedback()">
-                    <i class="fas fa-paper-plane"></i> Submit
-                </button>
-            </div>
-        </div>
-    </div>
 
-    <script src="config.js"></script>
-    <script src="competitions.js"></script>
-    <script src="app.js"></script>
+                <div class="btn-row between">
+                    <button type="button" class="btn-ghost" id="back1" data-i18n="btn.back">Back</button>
+                    <button type="button" class="btn-gold" id="toPay" disabled data-i18n="btn.nextPay">Next: Pay</button>
+                </div>
+            </div>
 
-    <!-- Bootstrap Bundle with Popper -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+            <!-- Step 3 -->
+            <div class="step" id="step3">
+                <h3 data-i18n="s3.h">Check and pay</h3>
+                <div id="summary" class="summary"></div>
+
+                <div class="pay-options" role="radiogroup">
+                    <label class="opt"><input type="radio" name="payopt" value="new" checked />
+                        <span><b data-i18n="pay.new">Pay Rs 100 now</b><small data-i18n="pay.new.s">First time registering from this flat</small></span></label>
+                    <label class="opt"><input type="radio" name="payopt" value="prev" />
+                        <span><b data-i18n="pay.prev">My flat has already paid</b><small data-i18n="pay.prev.s">I am adding more people. I will upload my earlier payment screenshot.</small></span></label>
+                </div>
+
+                <div id="payBox">
+                    <div class="total"><span data-i18n="pay.amount">Amount to pay</span>: <b id="totalAmt">Rs 100</b></div>
+                    <p class="small"><span data-i18n="pay.qr">Scan the QR code with any UPI app (GPay, PhonePe, Paytm) or pay to this UPI ID:</span> <b class="nowrap">vyapar.171174085726@hdfcbank</b></p>
+                    <img class="qr" src="resources/qrcode.png" alt="UPI payment QR code" />
+                </div>
+                <div class="field">
+                    <label for="proof" id="proofLabel" data-i18n="pay.upload">Upload a screenshot of your payment</label>
+                    <input id="proof" type="file" accept="image/*" />
+                </div>
+
+                <div class="btn-row between">
+                    <button type="button" class="btn-ghost" id="back2" data-i18n="btn.back">Back</button>
+                    <button type="button" class="btn-gold" id="submitBtn" data-i18n="btn.submit">Submit</button>
+                </div>
+            </div>
+
+            <!-- Success -->
+            <div class="step" id="stepDone">
+                <div class="done">
+                    <div class="tick" aria-hidden="true">&#10003;</div>
+                    <h3 data-i18n="done.h">You are registered!</h3>
+                    <p id="doneMsg"></p>
+                    <p class="muted small" data-i18n="done.see">See you at Winterfest!</p>
+                    <button type="button" class="btn-gold" id="againBtn" data-i18n="btn.again">Register another flat</button>
+                </div>
+            </div>
+        </section>
+
+        <footer class="foot" data-i18n="foot">Z1 Winterfest 2026 - Zero Night Edition</footer>
+    </main>
+
+    <!-- Event details card (opens when an event is tapped) -->
+    <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+    <aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+        <button type="button" class="sheet-close" id="sheetClose" aria-label="Close">&times;</button>
+        <div id="sheetBody"></div>
+    </aside>
+
+    <div class="overlay" id="loading" hidden><div class="spinner"></div><p data-i18n="loading">Submitting, please wait...</p></div>
+
+    <script src="config.js?v=20261214"></script>
+    <script src="competitions.js?v=20261214"></script>
+    <script src="schedule.js?v=20261214"></script>
+    <script src="i18n.js?v=20261214"></script>
+    <script src="register.js?v=20261214"></script>
 </body>
 
 </html>

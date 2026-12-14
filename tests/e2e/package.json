@@ -1,0 +1,12 @@
+{
+  "name": "z1-winterfest-e2e",
+  "private": true,
+  "description": "End-to-end test harness for the Z1 Winterfest registration page (jsdom + live Apps Script backend)",
+  "scripts": {
+    "test": "node e2e.js offline",
+    "test:live": "node e2e.js live"
+  },
+  "devDependencies": {
+    "jsdom": "^29.1.1"
+  }
+}

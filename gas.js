@@ -1,5 +1,6 @@
 // ---- CODE FOR UI BACKEND ----
-const registrationWorkbookId = '1k6k68Upe41ct_hwa-1VQbnCN6rtFiPZXSal_uPYMOfg';
+// Winterfest 2026: this script is bound to the 2026 workbook, so we use that workbook automatically (no ID to paste).
+const registrationWorkbookId = SpreadsheetApp.getActiveSpreadsheet().getId();
 
 // Sheet names
 const formDataSheetName = 'FormData';
@@ -13,7 +14,8 @@ const winnerUnregisteredSheetName = 'WinnerUnregistered';
 const certificateDataSheetName = 'CertificateData';
 
 // Google Drive folder IDs
-const registrationPaymentProofsFolderId = '1epCI3H_dnfvsORby2YAt5fZfvRKrQVh9';
+// Payment proofs go into a Drive folder with this name (created automatically on first upload).
+const registrationPaymentProofsFolderName = 'Winterfest 2026 - Payment Proofs';
 const expenseAttachmentsFolderId = '1up5fQYQSvPShfkyKDgLq-lfc7FUUX0F1';
 
 // Hardcoded list of volunteer email addresses
@@ -116,6 +118,11 @@ function doPost(e) {
         default:
           return errorResponse('Unknown action: ' + requestData.action);
       }
+    }
+
+    // Test-only API (disabled unless setupTestApi() has been run; requires the secret key)
+    if (requestData.testAction) {
+      return handleTestAction(requestData);
     }
 
     // Check if this is a form submission (refund, expense, winner)
@@ -241,7 +248,7 @@ function processBatchSubmission(batchData) {
           JSON.stringify(participant.competitions || []),
           JSON.stringify(participant.foodStalls || {}),
           registrationType, // Type of registration
-          batchData.acknowledgement || false,
+          'N/A', // Acknowledgement - rules acknowledgement was removed for 2026 (column kept so the sheet layout stays the same)
           batchData.paymentMethod || '',
           paymentProofUrl, // Same URL for all participants in batch
           batchData.totalAmount || 0, // Total amount calculated on frontend
@@ -336,7 +343,8 @@ function uploadImageToDrive(base64Image, mimeType, registrationId) {
     const blob = Utilities.newBlob(decodedBytes, mimeType, `payment_proof_${registrationId}.${extension}`);
 
     // Upload to Google Drive (create file in a specific folder)
-    const folder = DriveApp.getFolderById(registrationPaymentProofsFolderId);
+    const folders = DriveApp.getFoldersByName(registrationPaymentProofsFolderName);
+    const folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(registrationPaymentProofsFolderName);
     const file = folder.createFile(blob);
 
     // Set file permissions to anyone with link can view
@@ -2569,3 +2577,127 @@ function applyTeamEventFormatting(sheet, certificateRows) {
   }
 }
 
+
+// =====================================================================
+// ---- TEST API (for automated end-to-end tests) ----
+// Disabled by default. To enable: run setupTestApi() once from the Apps Script editor and copy the key from the log.
+// To disable again (do this before the event goes fully live): run disableTestApi().
+// Every call must be a POST with { testAction: '...', testKey: '<key>', ... }.
+//   getRows       { tower?, flat?, namePrefix? }  -> full FormData rows as objects (every column, incl. Total Amount, Payment Proof URL)
+//   cleanup       { namePrefix: 'ZZTEST...' }     -> deletes FormData rows whose Name starts with the prefix + trashes their proof images
+//   summary       {}                              -> row count, total amount, rows per status
+// Safety: cleanup only ever touches rows whose Name starts with 'ZZTEST' (so real registrations can never be deleted).
+// =====================================================================
+
+const TEST_NAME_PREFIX = 'ZZTEST';
+
+function setupTestApi() {
+  const key = Utilities.getUuid().replace(/-/g, '');
+  PropertiesService.getScriptProperties().setProperty('TEST_API_KEY', key);
+  Logger.log('Test API ENABLED. Key: ' + key);
+  return key;
+}
+
+function disableTestApi() {
+  PropertiesService.getScriptProperties().deleteProperty('TEST_API_KEY');
+  Logger.log('Test API DISABLED.');
+}
+
+function handleTestAction(req) {
+  try {
+    const key = PropertiesService.getScriptProperties().getProperty('TEST_API_KEY');
+    if (!key) return errorResponse('Test API is disabled');
+    if (!req.testKey || req.testKey !== key) return errorResponse('Invalid test key');
+
+    switch (req.testAction) {
+      case 'getRows': return testGetRows(req);
+      case 'cleanup': return testCleanup(req);
+      case 'summary': return testSummary();
+      default: return errorResponse('Unknown testAction: ' + req.testAction);
+    }
+  } catch (error) {
+    Logger.log('handleTestAction error: ' + error.toString());
+    return errorResponse('Test API error: ' + error.toString());
+  }
+}
+
+// Reads FormData into an array of {header: value} objects (row = sheet row number, 1-based).
+function readFormDataObjects_() {
+  const sheet = SpreadsheetApp.openById(registrationWorkbookId).getSheetByName(formDataSheetName);
+  if (!sheet || sheet.getLastRow() < 2) return { sheet: sheet, headers: [], rows: [] };
+  const values = sheet.getDataRange().getValues();
+  const headers = values[0];
+  const rows = [];
+  for (let i = 1; i < values.length; i++) {
+    const obj = { _row: i + 1 };
+    headers.forEach(function (h, c) { obj[h] = values[i][c]; });
+    rows.push(obj);
+  }
+  return { sheet: sheet, headers: headers, rows: rows };
+}
+
+function testGetRows(req) {
+  const data = readFormDataObjects_();
+  let rows = data.rows;
+  if (req.tower) rows = rows.filter(function (r) { return String(r['Tower']) === String(req.tower); });
+  if (req.flat) rows = rows.filter(function (r) { return String(r['Flat']) === String(req.flat); });
+  if (req.namePrefix) {
+    const p = String(req.namePrefix).toUpperCase();
+    rows = rows.filter(function (r) { return String(r['Name']).toUpperCase().indexOf(p) === 0; });
+  }
+  // Parse the JSON columns so tests can assert on them directly
+  rows = rows.map(function (r) {
+    const out = Object.assign({}, r);
+    try { out.CompetitionsParsed = JSON.parse(r['Competitions'] || '[]'); } catch (e) { out.CompetitionsParsed = null; }
+    return out;
+  });
+  return dataResponse({ status: 'success', count: rows.length, rows: rows });
+}
+
+function testSummary() {
+  const data = readFormDataObjects_();
+  const byStatus = {};
+  let total = 0;
+  data.rows.forEach(function (r) {
+    byStatus[r['Status']] = (byStatus[r['Status']] || 0) + 1;
+    total += Number(r['Total Amount']) || 0;
+  });
+  return dataResponse({ status: 'success', rowCount: data.rows.length, sumOfTotalAmountColumn: total, byStatus: byStatus });
+}
+
+function testCleanup(req) {
+  const prefix = String(req.namePrefix || '').toUpperCase();
+  if (prefix.indexOf(TEST_NAME_PREFIX) !== 0) {
+    return errorResponse('cleanup only works for names starting with ' + TEST_NAME_PREFIX);
+  }
+  const data = readFormDataObjects_();
+  if (!data.sheet) return dataResponse({ status: 'success', deletedRows: 0, trashedFiles: 0 });
+
+  const matches = data.rows.filter(function (r) { return String(r['Name']).toUpperCase().indexOf(prefix) === 0; });
+
+  // Trash payment-proof images (only files that live in the payment-proofs folder)
+  let trashed = 0;
+  const seen = {};
+  const folders = DriveApp.getFoldersByName(registrationPaymentProofsFolderName);
+  const proofFolder = folders.hasNext() ? folders.next() : null;
+  matches.forEach(function (r) {
+    const url = String(r['Payment Proof URL'] || '');
+    if (!url || seen[url] || !proofFolder) return;
+    seen[url] = true;
+    const id = extractFileIdFromUrl(url);
+    if (!id) return;
+    try {
+      const file = DriveApp.getFileById(id);
+      const parents = file.getParents();
+      while (parents.hasNext()) {
+        if (parents.next().getId() === proofFolder.getId()) { file.setTrashed(true); trashed++; break; }
+      }
+    } catch (e) { Logger.log('Could not trash ' + url + ': ' + e); }
+  });
+
+  // Delete rows bottom-up so row numbers stay valid
+  matches.map(function (r) { return r._row; }).sort(function (a, b) { return b - a; })
+    .forEach(function (rowNum) { data.sheet.deleteRow(rowNum); });
+
+  return dataResponse({ status: 'success', deletedRows: matches.length, trashedFiles: trashed });
+}
