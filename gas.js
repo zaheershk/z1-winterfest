@@ -14,8 +14,16 @@ const winnerUnregisteredSheetName = 'WinnerUnregistered';
 const certificateDataSheetName = 'CertificateData';
 
 // Google Drive folder IDs
-// Payment proofs go into a Drive folder with this name (created automatically on first upload).
+// Payment proofs go into this Drive folder. Set the ID from the folder's URL (drive.google.com/drive/folders/<ID>) so the folder can be
+// renamed or moved freely. If the ID is left empty, a folder named below is looked up by name (and created in My Drive if missing).
+const registrationPaymentProofsFolderId = '1X9LseVXrfIOo3MaoY1S6coSdS8lxScId';
 const registrationPaymentProofsFolderName = 'Winterfest 2026 - Payment Proofs';
+
+function getPaymentProofsFolder_() {
+  if (registrationPaymentProofsFolderId) return DriveApp.getFolderById(registrationPaymentProofsFolderId);
+  const folders = DriveApp.getFoldersByName(registrationPaymentProofsFolderName);
+  return folders.hasNext() ? folders.next() : DriveApp.createFolder(registrationPaymentProofsFolderName);
+}
 const expenseAttachmentsFolderId = '1up5fQYQSvPShfkyKDgLq-lfc7FUUX0F1';
 
 // Hardcoded list of volunteer email addresses
@@ -343,8 +351,7 @@ function uploadImageToDrive(base64Image, mimeType, registrationId) {
     const blob = Utilities.newBlob(decodedBytes, mimeType, `payment_proof_${registrationId}.${extension}`);
 
     // Upload to Google Drive (create file in a specific folder)
-    const folders = DriveApp.getFoldersByName(registrationPaymentProofsFolderName);
-    const folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(registrationPaymentProofsFolderName);
+    const folder = getPaymentProofsFolder_();
     const file = folder.createFile(blob);
 
     // Set file permissions to anyone with link can view
@@ -2678,8 +2685,7 @@ function testCleanup(req) {
   // Trash payment-proof images (only files that live in the payment-proofs folder)
   let trashed = 0;
   const seen = {};
-  const folders = DriveApp.getFoldersByName(registrationPaymentProofsFolderName);
-  const proofFolder = folders.hasNext() ? folders.next() : null;
+  const proofFolder = getPaymentProofsFolder_();
   matches.forEach(function (r) {
     const url = String(r['Payment Proof URL'] || '');
     if (!url || seen[url] || !proofFolder) return;
