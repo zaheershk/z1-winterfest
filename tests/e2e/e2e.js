@@ -119,7 +119,7 @@ async function trailChecks() {
     ok(/Sunday 27 December/.test(txt) && /6 PM to 7 PM/.test(txt) && /Central Lawn/.test(txt), 'card shows plain day, time and place');
     txt = open('d25', 'tambola'); ok(/just walk in/i.test(txt) && /Everyone/.test(txt), 'tap Tambola -> walk-ins welcome, everyone can join');
     txt = open('d19', 'walkathon'); ok(/Club Prana/.test(txt) && /No - everyone is welcome/.test(txt) && !/Who can join/.test(txt), 'tap Walkathon -> not a competition, no registration needed');
-    txt = open('d19', 'tug'); ok(/Teams of 6/.test(txt) && /play separately/.test(txt) && /Under 18/.test(txt), 'tap Tug of War -> team size, boys/girls split and age bands in plain words');
+    txt = open('d19', 'tug'); ok(/Teams of 6/.test(txt) && /play separately/.test(txt) && /14 to 17/.test(txt) && !/Under 18/.test(txt), 'tap Tug of War -> team size, boys/girls split and age bands in plain words');
     txt = open('d20', 'sing1'); ok(/first round/i.test(txt) && /final is on 26 Dec/.test(txt), 'tap Singing first round -> explains it is one registration');
     txt = open('d31', 'finale'); ok(/All day/.test(txt) && /No - everyone is welcome/.test(txt), 'tap Grand Finale -> all day, no registration');
     t.click(d.getElementById('sheetClose')); await sleep(300);
@@ -171,14 +171,14 @@ async function matrixChecks() {
     const MATRIX = {
         'Lemon & Spoon Race': ALL, 'Musical Chairs': ALL, "Kids' Sprint": [4, 7, 12, 16], 'Jump In & Out': FROM6, 'Balloon Waddle Race': FROM6,
         'Object Pickup': FROM6, 'Snakes & Ladders': FROM6, 'Sack Race': FROM6, 'Slow Cycling': FROM6, 'Tambola': ALL,
-        'Treasure Hunt (Teams of 4)': FROM6, 'Tug of War (Teams of 6)': FROM6,
+        'Treasure Hunt (Teams of 4)': FROM6, 'Tug of War (Teams of 6)': [16, 25, 45, 60],
         'Dance-Bollywood': ALL, 'Dance-Classical': ALL, 'Singing-Bollywood': ALL, 'Singing-Classical': ALL,
         'Drawing': [4, 7, 12], 'Fancy Dress': [4, 7, 12], 'Master Chef (Cooking without fire)': [12, 16], 'Master Chef': [25, 45, 60], 'Ramp Walk': ALL,
     };
     const t = await load();
     t.step1({ tower: 'Tower A', flat: '9000', email: 'zz@test.invalid', phone: '9876543210' });
     const edges = [3, 5, 6, 9, 10, 11, 13, 14, 15, 17, 18, 35, 36, 55, 56, 90];
-    const FULL = { 'Kids\' Sprint': [3, 17], 'Drawing': [3, 15], 'Fancy Dress': [3, 15], 'Master Chef (Cooking without fire)': [11, 17], 'Master Chef': [18, 120] };
+    const FULL = { 'Tug of War (Teams of 6)': [14, 120], 'Kids\' Sprint': [3, 17], 'Drawing': [3, 15], 'Fancy Dress': [3, 15], 'Master Chef (Cooking without fire)': [11, 17], 'Master Chef': [18, 120] };
     for (const age of ALL.concat(edges)) {
         t.fillPerson({ name: 'ZZ', gender: 'Male', age });
         const got = t.names().sort(), lo = (n) => (FULL[n] ? FULL[n][0] : (MATRIX[n].includes(4) ? 3 : 6)), hi = (n) => (FULL[n] ? FULL[n][1] : 120);

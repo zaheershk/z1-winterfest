@@ -40,8 +40,8 @@ const competitionsData = (function () {
                     ageGroups: FROM_6, minAge: 6, teamBased: true, teamSize: 4, numberOfWinners: 4,
                 }),
                 c("Tug of War (Teams of 6)", {
-                    ageGroups: FROM_6, minAge: 6, teamBased: true, teamSize: 6, numberOfWinners: 6,
-                    genderSeparated: true, displayAgeGroups: "Under 18, 18-35, 36-55, 56 & above",
+                    ageGroups: ["14-17", "18-35", "36-55", "56+"], minAge: 14, teamBased: true, teamSize: 6, numberOfWinners: 6,
+                    genderSeparated: true, displayAgeGroups: "14-17, 18-35, 36-55, 56 & above",
                 }),
             ],
         },
