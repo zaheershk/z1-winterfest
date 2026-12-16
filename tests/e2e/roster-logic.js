@@ -38,8 +38,8 @@ const wb = { getId: () => 'WB', getSheetByName: n => sheets[n] || null, insertSh
 const lock = { waitLock() {}, releaseLock() {} };
 const ctx = { console, Logger: { log() {} }, SpreadsheetApp: { getActiveSpreadsheet: () => wb, openById: () => wb }, LockService: { getScriptLock: () => lock, getDocumentLock: () => lock },
   ContentService: {}, PropertiesService: {}, Utilities: {}, DriveApp: {}, Session: {} };
-vm.createContext(ctx); vm.runInContext(src + '\n;this.__x={refreshRosterSheet,refreshRosterSafely_,ROSTER_HEADERS};', ctx);
-const { refreshRosterSheet, refreshRosterSafely_ } = ctx.__x;
+vm.createContext(ctx); vm.runInContext(src + '\n;this.__x={refreshRosterSheet,ROSTER_HEADERS};', ctx);
+const { refreshRosterSheet } = ctx.__x;
 const dump = () => { const s = sheets.CompetitionData; const lr = s.getLastRow(); for (let r = 1; r <= lr; r++) console.log(s.getRange(r,1,1,10).getValues()[0].join(' | ')); };
 const s0 = () => sheets.CompetitionData;
 const res = refreshRosterSheet(); const s = s0();
@@ -53,7 +53,7 @@ check(s.fmt[3] === '@' && s.fmt[9] === '@' && rowsOf()[0][8] === '0987654321', '
 const before = JSON.stringify(s.cells); refreshRosterSheet(); check(before === JSON.stringify(s.cells), 'refresh is idempotent');
 const f1 = s.filter; refreshRosterSheet(); check(!!f1 && f1 === s.filter, 'filter created once and never recreated');
 for (let r = 2; r <= 4; r++) for (let c = 1; c <= 19; c++) delete form.cells[r + ',' + c];
-refreshRosterSafely_(); check(s.getLastRow() - 1 === 3, 'rows removed from FormData disappear from the roster');
+refreshRosterSheet(); check(s.getLastRow() - 1 === 3, 'rows removed from FormData disappear from the roster');
 for (let i = 0; i < 1500; i++) add({ name: 'P' + i, phone: 9000000000 + i, tower: 'Tower A', flat: String(100 + (i % 50)), gender: 'Male', age: 20, ag: '18-35', comps: [C('Games','Tambola')] });
 check(refreshRosterSheet().rows === 1503 && s.maxRows >= 1504, 'grid grows automatically for a large number of rows');
 console.log(failed ? `\nROSTER SUMMARY: ${failed} FAILED` : '\nROSTER SUMMARY: all passed'); process.exit(failed ? 1 : 0);

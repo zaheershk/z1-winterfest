@@ -257,7 +257,8 @@ async function liveChecks() {
                 p.events.filter(e => e[1]).forEach(([n, s]) => { const c = row.CompetitionsParsed.find(z => z.Name === n); ok(c && c['Team Info'] === s, `${n} split saved as "${c && c['Team Info']}"`); });
                 (row.CompetitionsParsed || []).forEach(c => ok(['Games', 'Cultural'].includes(c.Category), `category ok: ${c.Name} -> ${c.Category}`));
             }
-            // Volunteer roster tab (CompetitionData) must have been refreshed automatically by this very submission
+            // Volunteer roster tab (CompetitionData): refresh it (in production a 5-minute trigger does this) and check the rows
+            await api({ testAction: 'refreshRoster' });
             const ro = await api({ testAction: 'getRoster' });
             ok(ro.status === 'success' && (ro.headers || []).join('|') === 'Competition Category|Competition Name|Age Group|Age|Gender|Name|Apartment|Email|Phone|Team Info', 'roster tab has the expected header row');
             const apt = (sc.flat.tower + '-' + sc.flat.flat).toUpperCase();

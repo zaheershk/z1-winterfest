@@ -93,9 +93,8 @@ function doGet(e) {
 
 function doPost(e) {
   var lock = LockService.getScriptLock();
-  var rosterRefreshPending = false; // set when a registration was processed; the volunteer roster is refreshed after the lock is released
   try {
-    lock.waitLock(3000); // Wait 3 seconds for others to release the lock
+    lock.waitLock(15000); // Wait up to 15 seconds for other registrations to release the lock (was 3s, which could time out when several people submit at once)
 
     Logger.log('doPost called with data: ' + JSON.stringify(e)); // Debug log
 
@@ -174,7 +173,6 @@ function doPost(e) {
       }
 
       const result = processBatchSubmission(requestData);
-      rosterRefreshPending = true;
 
       // Mark access code as used if registration was successful and access code was provided
       if (requestData.accessCode && result.getContent().includes('"status":"success"')) {
@@ -199,7 +197,6 @@ function doPost(e) {
     return errorResponse('Error processing request: ' + error.toString());
   } finally {
     lock.releaseLock();
-    if (rosterRefreshPending) refreshRosterSafely_(); // never throws, never affects the registration response
   }
 }
 
@@ -2592,7 +2589,8 @@ function applyTeamEventFormatting(sheet, certificateRows) {
 // ---- VOLUNTEER ROSTER SHEET ("CompetitionData") ----
 // FormData is the raw, technical record (JSON columns, one row per person per submission). Volunteers work from CompetitionData instead:
 // ONE ROW PER PERSON PER EVENT, sorted by event / age group / age, with plain columns they can filter and print for roster prep.
-// It is rebuilt from FormData automatically after every registration (see doPost) and can also be run by hand: refreshRosterSheet().
+// It is rebuilt from FormData by refreshRosterSheet(): set a time-driven trigger to run it every 5 minutes (Apps Script > Triggers) and/or run it by hand.
+// It is deliberately NOT called from doPost, so registering never waits for it.
 // The tab (and its header row) is created if it does not exist. Rows below the header are fully regenerated each time, so do not type
 // into them - anything volunteers want to add should go in their own tab / columns to the right of "Team Info" (those are never touched).
 // =====================================================================
@@ -2600,22 +2598,19 @@ function applyTeamEventFormatting(sheet, certificateRows) {
 const ROSTER_HEADERS = ['Competition Category', 'Competition Name', 'Age Group', 'Age', 'Gender', 'Name', 'Apartment', 'Email', 'Phone', 'Team Info'];
 const ROSTER_AGE_GROUP_ORDER = ['3-5', '6-9', '10-13', '14-17', '18-35', '36-55', '56+'];
 
-// Runs after a registration. Uses its own (document) lock so registrations are never held up or failed by it; any error is only logged.
-function refreshRosterSafely_() {
+// Entry point (trigger / manual / test API). Uses its own document lock so two refreshes never overwrite each other; registrations (which use
+// the script lock) are never blocked by it.
+function refreshRosterSheet() {
   const docLock = LockService.getDocumentLock();
-  let locked = false;
+  docLock.waitLock(30000);
   try {
-    docLock.waitLock(20000);
-    locked = true;
-    refreshRosterSheet();
-  } catch (error) {
-    Logger.log('Roster refresh skipped/failed: ' + error.toString());
+    return refreshRosterNow_();
   } finally {
-    if (locked) { try { docLock.releaseLock(); } catch (e) { /* ignore */ } }
+    docLock.releaseLock();
   }
 }
 
-function refreshRosterSheet() {
+function refreshRosterNow_() {
   const ss = SpreadsheetApp.openById(registrationWorkbookId);
   const n = ROSTER_HEADERS.length;
 
