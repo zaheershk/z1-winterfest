@@ -13,6 +13,7 @@ The harness lives in `tests/e2e/` (jsdom drives the real `index.html`; no browse
 cd tests/e2e
 npm install          # first time only
 node e2e.js offline
+node roster-logic.js   # volunteer roster (CompetitionData tab) logic in gas.js, against a fake spreadsheet - run whenever gas.js changes
 ```
 
 It must finish with `0 failed`. It checks:

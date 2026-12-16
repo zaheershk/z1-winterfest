@@ -9,7 +9,8 @@ const path = require('path');
 const REPO = path.resolve(__dirname, '..', '..');
 const MODE = process.argv[2] || 'offline';
 const KEEP = process.argv.includes('--keep');
-const BACKEND = fs.readFileSync(path.join(REPO, 'config.js'), 'utf8').match(/"(https:[^"]+)"/)[1];
+const CONFIG_URL = fs.readFileSync(path.join(REPO, 'config.js'), 'utf8').match(/"(https:[^"]+)"/)[1];
+const BACKEND = process.env.BACKEND_URL || fs.readFileSync(path.join(REPO, 'config.js'), 'utf8').match(/"(https:[^"]+)"/)[1]; // BACKEND_URL overrides config.js (to test a new deployment before switching the site to it)
 const TEST_KEY = process.env.TEST_KEY;
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 
@@ -24,7 +25,8 @@ async function load(lang) {
     const dom = await JSDOM.fromFile(path.join(REPO, 'index.html'), {
         runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, virtualConsole: vc,
         beforeParse(w) {
-            w.fetch = (...a) => fetch(...a);
+            // The page posts to CONFIG.BACKEND_URL; when BACKEND_URL is given, send the page's requests to that deployment instead
+            w.fetch = (u, ...a) => fetch(process.env.BACKEND_URL && String(u) === CONFIG_URL ? BACKEND : u, ...a);
             w.Image = class { set src(_) { setTimeout(() => this.onerror && this.onerror(), 0); } };
             w.CSS = { escape: s => s };
             w.confirm = () => true;
@@ -255,6 +257,16 @@ async function liveChecks() {
                 p.events.filter(e => e[1]).forEach(([n, s]) => { const c = row.CompetitionsParsed.find(z => z.Name === n); ok(c && c['Team Info'] === s, `${n} split saved as "${c && c['Team Info']}"`); });
                 (row.CompetitionsParsed || []).forEach(c => ok(['Games', 'Cultural'].includes(c.Category), `category ok: ${c.Name} -> ${c.Category}`));
             }
+            // Volunteer roster tab (CompetitionData) must have been refreshed automatically by this very submission
+            const ro = await api({ testAction: 'getRoster' });
+            ok(ro.status === 'success' && (ro.headers || []).join('|') === 'Competition Category|Competition Name|Age Group|Age|Gender|Name|Apartment|Email|Phone|Team Info', 'roster tab has the expected header row');
+            const apt = (sc.flat.tower + '-' + sc.flat.flat).toUpperCase();
+            const mine = (ro.rows || []).filter(z => String(z[6]) === apt && String(z[5]).startsWith('ZZTEST'));
+            ok(mine.length === sc.people.reduce((n, p) => n + p.events.length, 0), `roster has one row per person per event for ${apt} (${mine.length})`);
+            for (const p of sc.people) for (const [n, split] of p.events) {
+                const z = mine.find(m => m[5] === p.name.toUpperCase() && m[1] === n);
+                ok(!!z && String(z[3]) === String(p.age) && z[4] === p.gender && /^\d+(-\d+|\+)$/.test(String(z[2])) && (!split || z[9] === split.toUpperCase()), `roster: ${p.name} / ${n}` + (z ? ` -> ${z[2]}, ${z[4]}${z[9] ? ', ' + z[9] : ''}` : ' MISSING'));
+            }
         }
     } finally {
         if (KEEP) console.log('\n  --keep given: ZZTEST rows left in the sheet');
@@ -263,6 +275,8 @@ async function liveChecks() {
             console.log('\n  cleanup:', JSON.stringify(c));
             const after = await api({ testAction: 'summary' });
             ok(c.status === 'success' && after.rowCount === before, `sheet back to ${before} row(s) after cleanup (now ${after.rowCount})`);
+            const ro2 = await api({ testAction: 'getRoster' });
+            ok(!(ro2.rows || []).some(z => String(z[5]).startsWith('ZZTEST')), 'roster tab has no ZZTEST rows left after cleanup');
         }
     }
 }

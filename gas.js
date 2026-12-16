@@ -93,6 +93,7 @@ function doGet(e) {
 
 function doPost(e) {
   var lock = LockService.getScriptLock();
+  var rosterRefreshPending = false; // set when a registration was processed; the volunteer roster is refreshed after the lock is released
   try {
     lock.waitLock(3000); // Wait 3 seconds for others to release the lock
 
@@ -173,6 +174,7 @@ function doPost(e) {
       }
 
       const result = processBatchSubmission(requestData);
+      rosterRefreshPending = true;
 
       // Mark access code as used if registration was successful and access code was provided
       if (requestData.accessCode && result.getContent().includes('"status":"success"')) {
@@ -197,6 +199,7 @@ function doPost(e) {
     return errorResponse('Error processing request: ' + error.toString());
   } finally {
     lock.releaseLock();
+    if (rosterRefreshPending) refreshRosterSafely_(); // never throws, never affects the registration response
   }
 }
 
@@ -2586,6 +2589,125 @@ function applyTeamEventFormatting(sheet, certificateRows) {
 
 
 // =====================================================================
+// ---- VOLUNTEER ROSTER SHEET ("CompetitionData") ----
+// FormData is the raw, technical record (JSON columns, one row per person per submission). Volunteers work from CompetitionData instead:
+// ONE ROW PER PERSON PER EVENT, sorted by event / age group / age, with plain columns they can filter and print for roster prep.
+// It is rebuilt from FormData automatically after every registration (see doPost) and can also be run by hand: refreshRosterSheet().
+// The tab (and its header row) is created if it does not exist. Rows below the header are fully regenerated each time, so do not type
+// into them - anything volunteers want to add should go in their own tab / columns to the right of "Team Info" (those are never touched).
+// =====================================================================
+
+const ROSTER_HEADERS = ['Competition Category', 'Competition Name', 'Age Group', 'Age', 'Gender', 'Name', 'Apartment', 'Email', 'Phone', 'Team Info'];
+const ROSTER_AGE_GROUP_ORDER = ['3-5', '6-9', '10-13', '14-17', '18-35', '36-55', '56+'];
+
+// Runs after a registration. Uses its own (document) lock so registrations are never held up or failed by it; any error is only logged.
+function refreshRosterSafely_() {
+  const docLock = LockService.getDocumentLock();
+  let locked = false;
+  try {
+    docLock.waitLock(20000);
+    locked = true;
+    refreshRosterSheet();
+  } catch (error) {
+    Logger.log('Roster refresh skipped/failed: ' + error.toString());
+  } finally {
+    if (locked) { try { docLock.releaseLock(); } catch (e) { /* ignore */ } }
+  }
+}
+
+function refreshRosterSheet() {
+  const ss = SpreadsheetApp.openById(registrationWorkbookId);
+  const n = ROSTER_HEADERS.length;
+
+  // 1. Make sure the tab and its header row exist
+  let sheet = ss.getSheetByName(competitionDataSheetName);
+  if (!sheet) sheet = ss.insertSheet(competitionDataSheetName);
+  if (sheet.getLastRow() === 0 || String(sheet.getRange(1, 1).getValue()).trim() === '') {
+    sheet.getRange(1, 1, 1, n).setValues([ROSTER_HEADERS]).setFontWeight('bold').setBackground('#ffd966');
+    sheet.setFrozenRows(1);
+  }
+
+  // 2. Build one row per person per event from FormData
+  const rows = buildRosterRows_(ss);
+
+  // 3. Rewrite the data rows (header and anything to the right of column J are left alone)
+  const oldLast = sheet.getLastRow();
+  if (oldLast > 1) sheet.getRange(2, 1, oldLast - 1, n).clearContent();
+  if (rows.length > 0) {
+    if (sheet.getMaxRows() < rows.length + 1) sheet.insertRowsAfter(sheet.getMaxRows(), rows.length + 1 - sheet.getMaxRows());
+    // Age Group ("3-5") and Phone must stay plain text, or Sheets turns "3-5" into a date / drops leading zeros
+    sheet.getRange(2, 3, sheet.getMaxRows() - 1, 1).setNumberFormat('@');
+    sheet.getRange(2, 9, sheet.getMaxRows() - 1, 1).setNumberFormat('@');
+    sheet.getRange(2, 1, rows.length, n).setValues(rows);
+  }
+
+  // 4. Filter buttons on the header row (created once; an existing filter and whatever volunteers selected in it is never touched)
+  if (!sheet.getFilter()) sheet.getRange(1, 1, sheet.getMaxRows(), n).createFilter();
+
+  return { rows: rows.length };
+}
+
+function buildRosterRows_(ss) {
+  const formSheet = ss.getSheetByName(formDataSheetName);
+  if (!formSheet || formSheet.getLastRow() < 2) return [];
+  const data = formSheet.getDataRange().getValues();
+  const headers = data[0];
+  const col = {
+    email: headers.indexOf('Email'), name: headers.indexOf('Name'), phone: headers.indexOf('Phone'),
+    tower: headers.indexOf('Tower'), flat: headers.indexOf('Flat'), gender: headers.indexOf('Gender'),
+    age: headers.indexOf('Age'), ageGroup: headers.indexOf('Age Group'), competitions: headers.indexOf('Competitions')
+  };
+
+  // One person = same apartment + same name (a person registered in more than one submission is merged)
+  const people = {};
+  for (let i = 1; i < data.length; i++) {
+    const r = data[i];
+    const name = String(r[col.name] || '').trim().toUpperCase();
+    if (!name) continue;
+    const apartment = deriveApartment(r[col.tower], r[col.flat]);
+    const key = apartment + '|' + name;
+    if (!people[key]) {
+      people[key] = {
+        name: name, apartment: apartment, email: r[col.email], phone: r[col.phone], gender: r[col.gender],
+        age: r[col.age], ageGroup: String(r[col.ageGroup] || '').replace(/^'/, '').trim(), competitions: {}
+      };
+    }
+    parseCompetitionsJson(r[col.competitions]).forEach(function (c) {
+      const ck = c.Category + '|' + c.Name;
+      if (!people[key].competitions[ck]) people[key].competitions[ck] = { category: c.Category, name: c.Name, teamInfos: [] };
+      const team = c['Team Info'];
+      if (team && team !== 'N/A' && people[key].competitions[ck].teamInfos.indexOf(team) === -1) people[key].competitions[ck].teamInfos.push(team);
+    });
+  }
+
+  const out = [];
+  Object.keys(people).forEach(function (k) {
+    const p = people[k];
+    Object.keys(p.competitions).forEach(function (ck) {
+      const c = p.competitions[ck];
+      out.push([
+        c.category, c.name, p.ageGroup, p.age, p.gender, p.name, p.apartment, p.email,
+        p.phone === '' || p.phone === null || p.phone === undefined ? '' : String(p.phone),
+        c.teamInfos.join(', ').toUpperCase()
+      ]);
+    });
+  });
+
+  // Category, event, age group (youngest first), age, gender, name
+  out.sort(function (a, b) {
+    let d = String(a[0]).localeCompare(String(b[0])); if (d) return d;
+    d = String(a[1]).localeCompare(String(b[1])); if (d) return d;
+    const ia = ROSTER_AGE_GROUP_ORDER.indexOf(a[2]), ib = ROSTER_AGE_GROUP_ORDER.indexOf(b[2]);
+    if (ia !== ib) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    d = (parseInt(a[3], 10) || 0) - (parseInt(b[3], 10) || 0); if (d) return d;
+    d = String(a[4]).localeCompare(String(b[4])); if (d) return d;
+    return String(a[5]).localeCompare(String(b[5]));
+  });
+  return out;
+}
+
+
+// =====================================================================
 // ---- TEST API (for automated end-to-end tests) ----
 // Disabled by default. To enable: run setupTestApi() once from the Apps Script editor and copy the key from the log.
 // To disable again (do this before the event goes fully live): run disableTestApi().
@@ -2620,6 +2742,8 @@ function handleTestAction(req) {
       case 'getRows': return testGetRows(req);
       case 'cleanup': return testCleanup(req);
       case 'summary': return testSummary();
+      case 'refreshRoster': return dataResponse({ status: 'success', roster: refreshRosterSheet() });
+      case 'getRoster': return testGetRoster();
       default: return errorResponse('Unknown testAction: ' + req.testAction);
     }
   } catch (error) {
@@ -2705,5 +2829,15 @@ function testCleanup(req) {
   matches.map(function (r) { return r._row; }).sort(function (a, b) { return b - a; })
     .forEach(function (rowNum) { data.sheet.deleteRow(rowNum); });
 
+  // Keep the volunteer roster (CompetitionData) in step with FormData so test rows disappear from it too
+  try { refreshRosterSheet(); } catch (e) { Logger.log('Roster refresh after cleanup failed: ' + e); }
+
   return dataResponse({ status: 'success', deletedRows: matches.length, trashedFiles: trashed });
+}
+
+function testGetRoster() {
+  const sheet = SpreadsheetApp.openById(registrationWorkbookId).getSheetByName(competitionDataSheetName);
+  if (!sheet || sheet.getLastRow() < 1) return dataResponse({ status: 'success', headers: [], rows: [] });
+  const values = sheet.getRange(1, 1, sheet.getLastRow(), ROSTER_HEADERS.length).getValues();
+  return dataResponse({ status: 'success', headers: values[0], rows: values.slice(1) });
 }
